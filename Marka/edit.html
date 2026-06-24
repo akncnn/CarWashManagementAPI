@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oto Yıkama - Marka Düzenle</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link class="rounded-lg" rel="icon" href="/İmages/Gemini_Generated_Image_ehkr77ehkr77ehkr.png" type="image/png">
+</head>
+
+<body class="bg-gray-100">
+    <nav class="bg-white shadow-md mb-6">
+        <div class="container mx-auto px-8">
+            <div class="flex justify-between items-center h-16">
+
+                <div class="flex items-center space-x-3">
+                    <img src="/İmages/pnglisi.png" alt="Logo" class="size-20">
+                    <div class="text-xl font-bold text-gray-800">Oto Yıkama Paneli</div>
+                </div>
+
+                <div class="flex space-x-6">
+                    <a href="/Marka/index.html" class="text-gray-600 hover:text-blue-600 font-medium">
+                        Marka Yönetimi
+                    </a>
+                    <a href="/Car/arabalar.html" class="text-gray-600 hover:text-blue-600 font-medium">
+                        Araba Yönetimi
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </nav>
+    <div class="container mx-auto p-8 max-w-lg">
+
+        <div class="flex justify-between items-center mb-4">
+            <h1 class="text-2xl font-semibold">Marka Düzenle</h1>
+            <a href="index.html" class="text-blue-600 hover:underline">&larr; Geri Dön</a>
+        </div>
+
+        <form id="duzenle-marka-formu" class="bg-white p-6 rounded-2xl shadow-md flex flex-col">
+            <div class="w-full">
+                <label for="isim" class="block text-gray-700 font-medium mb-2">Markanın İsmi</label>
+                <input id="isim" name="isim" type="text"
+                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="Marka adı yükleniyor..." required>
+            </div>
+            <button type="submit"
+                class="mt-4 w-full mx-auto bg-emerald-500 text-white py-2 rounded-lg hover:bg-emerald-600 transition">
+                Güncelle
+            </button>
+
+            <div id="mesaj-alani" class="mt-4 text-center"></div>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. HTML'deki formumuzu ve diğer elemanları seçiyoruz
+            const form = document.getElementById('duzenle-marka-formu');
+            const isimInput = document.getElementById('isim');
+            const mesajAlani = document.getElementById('mesaj-alani');
+
+            // 2. API adresimizi tanımlıyoruz
+            const apiUrl = 'https://localhost:7147/api/markalar';
+
+            // 3. URL'den 'id' parametresini alıyoruz
+            // (örn: edit.html?id=12345)
+            const params = new URLSearchParams(window.location.search);
+            const markaId = params.get('id');
+
+            // Eğer URL'de ID yoksa, hata ver ve kullanıcıyı geri gönder
+            if (!markaId) {
+                mesajAlani.innerHTML = '<span class="text-red-600">Hata: Geçerli bir marka ID\'si bulunamadı.</span>';
+                setTimeout(() => { window.location.href = 'index.html'; }, 2000);
+                return; // Kodun devamını çalıştırma
+            }
+
+            // 4. Markanın mevcut bilgilerini API'dan çekmek (GET)
+            async function fetchMarkaDetayi() {
+                try {
+                    const response = await fetch(`${apiUrl}/${markaId}`); // GET .../api/markalar/12345
+                    if (!response.ok) {
+                        throw new Error('Marka bilgisi alınamadı.');
+                    }
+                    const marka = await response.json();
+
+                    // Gelen 'isim' bilgisini formdaki input'a yaz
+                    isimInput.value = marka.isim;
+                    isimInput.placeholder = ''; // "Yükleniyor..." yazısını sil
+
+                } catch (error) {
+                    console.error('Veri alma hatası:', error);
+                    mesajAlani.innerHTML = `<span class="text-red-600"><b>Hata:</b> ${error.message}</span>`;
+                }
+            }
+
+            // 5. Form "submit" (güncelleme) edildiğinde çalışacak fonksiyon
+            form.addEventListener('submit', async (event) => {
+                event.preventDefault(); // Sayfanın yeniden yüklenmesini engelle
+
+                const yeniMarkaIsmi = isimInput.value.trim();
+                if (!yeniMarkaIsmi) {
+                    mesajAlani.innerHTML = '<span class="text-red-600">Marka ismi boş olamaz.</span>';
+                    return;
+                }
+
+                mesajAlani.innerHTML = '<span class="text-blue-600">Güncelleniyor...</span>';
+
+                try {
+                    // 6. API'ya PUT isteği gönderme (Güncelleme)
+                    const response = await fetch(`${apiUrl}/${markaId}`, {
+                        method: 'PUT', // İstek tipi PUT (Güncelleme)
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            isim: yeniMarkaIsmi // API'daki CreateMarkaDto ile aynı yapıyı kullanıyoruz
+                        })
+                    });
+
+                    if (response.ok) { // Cevap 204 No Content (Başarılı)
+                        mesajAlani.innerHTML = '<span class="text-green-600">Başarıyla güncellendi! Yönlendiriliyorsunuz...</span>';
+
+                        // 2 saniye sonra kullanıcıyı ana sayfaya geri yönlendir
+                        setTimeout(() => {
+                            window.location.href = 'index.html';
+                        }, 2000);
+
+                    } else {
+                        const hata = await response.json();
+                        throw new Error(hata.message || 'Güncelleme sırasında bir hata oluştu.');
+                    }
+
+                } catch (error) {
+                    console.error('Güncelleme hatası:', error);
+                    mesajAlani.innerHTML = `<span class="text-red-600"><b>Hata:</b> ${error.message}</span>`;
+                }
+            });
+
+            // 7. Sayfa yüklendiğinde, markanın detaylarını çekme fonksiyonunu çalıştır
+            fetchMarkaDetayi();
+        });
+    </script>
+
+</body>
+
+</html>

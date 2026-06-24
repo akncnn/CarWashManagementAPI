@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oto Yıkama - Arabalar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link class="rounded-lg" rel="icon" href="/İmages/Gemini_Generated_Image_ehkr77ehkr77ehkr.png" type="image/png">
+</head>
+
+<body class="bg-gray-100">
+    <nav class="bg-white shadow-md mb-6">
+        <div class="container mx-auto px-8">
+            <div class="flex justify-between items-center h-16">
+
+                <div class="flex items-center space-x-3">
+                    <img src="/İmages/pnglisi.png" alt="Logo" class="size-20">
+                    <div class="text-xl font-bold text-gray-800">Oto Yıkama Paneli</div>
+                </div>
+
+                <div class="flex space-x-6">
+                    <a href="/Marka/index.html" class="text-gray-600 hover:text-blue-600 font-medium">
+                        Marka Yönetimi
+                    </a>
+                    <a href="/Car/arabalar.html" class="text-gray-600 hover:text-blue-600 font-medium">
+                        Araba Yönetimi
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </nav>
+    <div class="container mx-auto p-8">
+        <div class="flex items-center justify-between mb-4">
+            <h1 class="text-2xl font-semibold">Arabalar</h1>
+            <a href="araba-create.html"
+                class="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700">Yeni Araba Kaydı +</a>
+        </div>
+
+        <div class="mb-4">
+            <a href="/Marka/index.html" class="text-blue-600 hover:underline">&larr; Marka Yönetimine Geri Dön</a>
+        </div>
+
+        <section class="mt-6 rounded-2xl border border-gray-200 bg-white shadow-md">
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[1000px] text-left text-sm">
+                    <thead class="text-xs uppercase tracking-wide text-gray-500">
+                        <tr>
+                            <th class="px-5 py-3">Plaka</th>
+                            <th class="px-5 py-3">Marka</th>
+                            <th class="px-5 py-3">Model</th>
+                            <th class="px-5 py-3">Kullanıcı (İsim)</th>
+                            <th class="px-5 py-3">Durum</th>
+                            <th class="px-5 py-3">Sıra</th>
+                            <th class="px-5 py-3">Kapsam</th>
+                            <th class="px-5 py-3 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="araba-listesi" class="divide-y divide-gray-200">
+                        <tr>
+                            <td colspan="8" class="p-5 text-center text-gray-500">
+                                Araba listesi yükleniyor...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // 1. HTML Elemanlarını ve API Adresini Tanımla
+            const tableBody = document.getElementById('araba-listesi');
+            // Port numaranızın 7147 olduğunu testlerimizden biliyoruz
+            const apiUrl = 'https://localhost:7147/api/arabalar';
+            const durumApiUrl = 'https://localhost:7147/api/arabalar'; // Durum güncelleme için ana URL
+
+            // 2. Helper (Yardımcı) Fonksiyonlar (Blade'deki mantık için)
+
+            // Kapsam metnini formatla (cars/list.blade.php'deki gibi)
+            function formatKapsam(kapsam) {
+                if (kapsam === 'ic_dis') return 'Komple';
+                if (kapsam === 'ic') return 'İç';
+                if (kapsam === 'dis') return 'Dış';
+                return kapsam; // Diğer
+            }
+
+            // Durum butonu için metin ve stil döndür (cars/list.blade.php'deki gibi)
+            function getDurumButton(durum) {
+                if (durum === 'yikanmadi') {
+                    return {
+                        text: 'Bekliyor',
+                        style: 'bg-red-100 text-red-700 hover:bg-red-200'
+                    };
+                } else {
+                    return {
+                        text: 'Temizlendi',
+                        style: 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200'
+                    };
+                }
+            }
+
+            // 3. Ana Veri Çekme Fonksiyonu (GET /api/arabalar)
+            async function fetchArabalar() {
+                try {
+                    // Test 3'te yaptığımız gibi API'dan veriyi çek
+                    const response = await fetch(apiUrl);
+                    if (!response.ok) throw new Error('Araba verileri alınamadı.');
+
+                    const arabalar = await response.json();
+                    tableBody.innerHTML = ''; // "Yükleniyor..." satırını temizle
+
+                    if (arabalar.length === 0) {
+                        tableBody.innerHTML = '<tr><td colspan="8" class="p-5 text-center text-gray-500">Gösterilecek araba kaydı bulunamadı.</td></tr>';
+                        return;
+                    }
+
+                    // 4. Verileri Tabloya Basma (Blade @foreach karşılığı)
+                    arabalar.forEach(araba => {
+                        const row = document.createElement('tr');
+                        row.className = 'bg-white';
+
+                        // İlişkili verileri (markaDetails, userDetails) al
+                        const markaIsmi = araba.markaDetails ? araba.markaDetails.isim : 'N/A';
+                        const kullaniciIsmi = araba.userDetails ? araba.userDetails.name : 'N/A';
+                        const durum = getDurumButton(araba.durum);
+
+                        row.innerHTML = `
+                            <td class="px-5 py-3 font-medium">${araba.plaka}</td>
+                            <td class="px-5 py-3">${markaIsmi}</td>
+                            <td class="px-5 py-3">${araba.model}</td>
+                            <td class="px-5 py-3">${kullaniciIsmi}</td>
+                            <td class="px-5 py-3">
+                                <button data-id="${araba.id}" class="btn-durum inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-xs font-medium ${durum.style} transition-colors">
+                                    ${durum.text}
+                                </button>
+                            </td>
+                            <td class="px-5 py-3">${araba.sira}</td>
+                            <td class="px-5 py-3">${formatKapsam(araba.kapsam)}</td>
+                            <td class="px-5 py-3 text-right font-semibold">
+                                <a href="araba-edit.html?id=${araba.id}" class="text-emerald-700 hover:text-emerald-900">
+                                    Update
+                                </a>
+                                </td>
+                        `;
+                        tableBody.appendChild(row);
+                    });
+
+                } catch (error) {
+                    console.error('Veri çekme hatası:', error);
+                    tableBody.innerHTML = `<tr><td colspan="8" class="p-5 text-center text-red-600">
+                        <b>Hata: Veriler yüklenemedi.</b> <br/>
+                        API sunucunuzun (VS 2022) çalıştığından ve CORS ayarlarının (Program.cs) doğru olduğundan emin olun.
+                    </td></tr>`;
+                }
+            }
+
+            // 5. Durum Değiştirme (PATCH) Butonu İçin Olay Dinleyici
+            // (CarController@durum metodunu çağırır)
+            tableBody.addEventListener('click', async (event) => {
+                if (event.target.classList.contains('btn-durum')) {
+                    const button = event.target;
+                    const arabaId = button.dataset.id;
+                    const patchUrl = `${durumApiUrl}/${arabaId}/durum-degistir`; // API Endpoint
+
+                    // Butonu geçici olarak kilitle
+                    button.textContent = 'Değişiyor...';
+                    button.disabled = true;
+
+                    try {
+                        const response = await fetch(patchUrl, { method: 'PATCH' });
+
+                        if (!response.ok) {
+                            // Hata olursa (örn: 500)
+                            throw new Error('Durum güncellenemedi.');
+                        }
+
+                        // Başarılıysa (Test 4'teki 200 OK gibi), listeyi yeniden yükle
+                        // (Bu, butonun stilini ve metnini otomatik günceller)
+                        fetchArabalar();
+
+                    } catch (error) {
+                        console.error('Durum güncelleme hatası:', error);
+                        alert('Durum güncellenirken bir hata oluştu.');
+                        // Hata olursa listeyi yine de yükle (eski haline döner)
+                        fetchArabalar();
+                    }
+                }
+            });
+
+            // 6. Sayfa yüklendiğinde araba listesini çek
+            fetchArabalar();
+        });
+    </script>
+
+</body>
+
+</html>

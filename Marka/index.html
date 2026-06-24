@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oto Yıkama - Markalar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link class="rounded-lg" rel="icon" href="/İmages/Gemini_Generated_Image_ehkr77ehkr77ehkr.png" type="image/png">
+</head>
+
+<body class="bg-gray-100">
+    <nav class="bg-white shadow-md mb-6">
+        <div class="container mx-auto px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <img src="/İmages/pnglisi.png" alt="Logo" class="size-20">
+                    <div class="text-xl font-bold text-gray-800">Oto Yıkama Paneli</div>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="/Marka/index.html" class="text-gray-600 hover:text-blue-600 font-medium">
+                        Marka Yönetimi
+                    </a>
+                    <a href="/Car/arabalar.html" class="text-gray-600 hover:text-blue-600 font-medium">
+                        Araba Yönetimi
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto p-8">
+        <div class="flex items-center justify-between mb-4">
+            <h1 class="text-2xl font-semibold">Markalar</h1>
+            <a href="create.html" class="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700">Yeni
+                Marka +</a>
+        </div>
+        <div class="mb-4">
+            <a href="/Car/arabalar.html" class="text-blue-600 hover:underline">&larr; Araba Yönetimine Geri Git</a>
+        </div>
+        <section class="mt-6 rounded-2xl border border-gray-200 bg-white shadow-md">
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[600px] text-left text-sm">
+                    <thead class="text-xs uppercase tracking-wide text-gray-500">
+                        <tr>
+                            <th class="px-5 py-3">Id</th>
+                            <th class="px-5 py-3">Isim</th>
+                            <th class="px-5 py-3 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="marka-listesi" class="divide-y divide-gray-200">
+                        <tr>
+                            <td colspan="3" class="p-5 text-center text-gray-500">
+                                Markalar yükleniyor...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Bu, sayfa yüklendiğinde kodun çalışmasını sağlar
+
+            // 1. HTML'deki tablo gövdesini (tbody) seçiyoruz
+            const tableBody = document.getElementById('marka-listesi');
+
+            // 2. ÖNEMLİ: API'nızın çalıştığı portu (Swagger'ın açıldığı yer) buraya yazın.
+            // Testlerinizde 7147 portunu gördüm.
+            const apiUrl = 'https://localhost:7147/api/markalar';
+
+            // 3. API'dan verileri çekmek için bir fonksiyon yazıyoruz
+            async function fetchMarkalar() {
+                try {
+                    // API'dan veriyi çek
+                    const response = await fetch(apiUrl);
+
+                    // Eğer response (cevap) 'ok' (200) değilse, hata fırlat
+                    if (!response.ok) {
+                        throw new Error(`HTTP hatası! Durum: ${response.status}`);
+                    }
+
+                    // Gelen JSON verisini işle
+                    const markalar = await response.json();
+
+                    // "Yükleniyor..." yazısını temizle
+                    tableBody.innerHTML = '';
+
+                    // 4. API'dan gelen veri boşsa, bilgi ver
+                    if (markalar.length === 0) {
+                        tableBody.innerHTML = '<tr><td colspan="3" class="p-5 text-center text-gray-500">Gösterilecek marka bulunamadı.</td></tr>';
+                        return;
+                    }
+
+                    // 5. Her bir marka verisi için bir tablo satırı (TR) oluştur (Laravel'deki @foreach gibi)
+                    markalar.forEach(marka => {
+                        const row = document.createElement('tr');
+                        // Tailwind sınıflarını (list.blade.php'deki gibi) ekliyoruz
+                        row.className = 'bg-white hover:bg-gray-50';
+
+                        // Satırın HTML içeriğini oluştur
+                        row.innerHTML = `
+                    <td class="px-5 py-3 font-medium text-gray-900">
+                        ${marka.id}
+                    </td>
+                    <td class="px-5 py-3 text-gray-700">
+                        ${marka.isim}
+                    </td>
+                    <td class="px-5 py-3 text-right font-semibold">
+                        <a href="edit.html?id=${marka.id}" class="text-emerald-700 hover:text-emerald-900">Update</a>
+
+                        <button data-id="${marka.id}" class="text-red-700 hover:text-red-900 ml-4 btn-sil">
+                            Delete
+                        </button>
+                    </td>
+                `;
+
+                        // Oluşturduğumuz bu satırı (row) tabloya (tableBody) ekle
+                        tableBody.appendChild(row);
+                    });
+
+                } catch (error) {
+                    // 6. Bir hata olursa (API çalışmıyorsa vb.) kullanıcıyı bilgilendir
+                    console.error('Veri çekme hatası:', error);
+                    tableBody.innerHTML = `<tr><td colspan="3" class="p-5 text-center text-red-600">
+                <b>Hata: Veriler yüklenemedi.</b> <br/>
+                API sunucunuzun (VS 2022) çalıştığından ve CORS ayarlarının (Program.cs) doğru olduğundan emin olun.
+            </td></tr>`;
+                }
+            }
+            // 8. Silme işlemi için event listener (olay dinleyici) ekleme
+            // Tablonun tamamını dinliyoruz, bu sayede dinamik eklenen butonlar da çalışır.
+            tableBody.addEventListener('click', async (event) => {
+                // Eğer tıklanan element 'btn-sil' sınıfına sahip bir buton ise:
+                if (event.target.classList.contains('btn-sil')) {
+
+                    // Kullanıcıdan onay al (emin misiniz?)
+                    if (!confirm('Bu markayı silmek istediğinizden emin misiniz?\nBu markaya ait araçlar varsa silme işlemi başarısız olacaktır.')) {
+                        return; // Eğer "Hayır" derse, işlemi iptal et
+                    }
+
+                    const button = event.target;
+                    const markaId = button.dataset.id; // Butondaki 'data-id' özniteliğinden ID'yi al
+                    const deleteUrl = `${apiUrl}/${markaId}`; // API URL'ini oluştur (örn: .../api/markalar/12345)
+
+                    // Butonun metnini "Siliniyor..." olarak değiştir
+                    button.textContent = 'Siliniyor...';
+                    button.disabled = true; // Butonu geçici olarak devre dışı bırak
+
+                    try {
+                        // 9. API'ya DELETE isteği gönderme
+                        const response = await fetch(deleteUrl, {
+                            method: 'DELETE' // İstek tipi DELETE
+                        });
+
+                        const result = await response.json(); // API'dan gelen JSON cevabını al
+
+                        if (response.ok) { // Cevap 200-299 arasındaysa (Başarılı)
+                            alert(result.mesaj); // "Başarıyla silindi" mesajını göster
+
+                            // Başarılıysa, o satırı tablodan kaldır
+                            // button.closest('tr') -> Butonun en yakın 'tr' (satır) ebeveynini bul ve sil
+                            button.closest('tr').remove();
+
+                        } else {
+                            // Cevap 400 (Bad Request) ise (örn: Markaya bağlı araç var)
+                            alert(`Hata: ${result.hata}`); // "Bu markaya sahip araç kayıtları var!"
+
+                            // Başarısız olduğu için butonu eski haline getir
+                            button.textContent = 'Delete';
+                            button.disabled = false;
+                        }
+
+                    } catch (error) {
+                        // Bağlantı hatası veya diğer hatalar
+                        console.error('Silme hatası:', error);
+                        alert('Silme işlemi sırasında bir hata oluştu.');
+
+                        // Hata olduğu için butonu eski haline getir
+                        button.textContent = 'Delete';
+                        button.disabled = false;
+                    }
+                }
+            });
+            // 7. Sayfa yüklendiğinde bu fonksiyonu çalıştır
+            fetchMarkalar();
+
+        });
+    </script>
+
+</body>
+
+</html>

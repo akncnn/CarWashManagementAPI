@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oto Yikama - Araba Kaydını Düzenle</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link class="rounded-lg" rel="icon" href="/İmages/Gemini_Generated_Image_ehkr77ehkr77ehkr.png" type="image/png">
+</head>
+
+<body class="bg-gray-100">
+    <nav class="bg-white shadow-md mb-6">
+        <div class="container mx-auto px-8">
+            <div class="flex justify-between items-center h-16">
+
+                <div class="flex items-center space-x-3">
+                    <img src="/İmages/pnglisi.png" alt="Logo" class="size-20">
+                    <div class="text-xl font-bold text-gray-800">Oto Yıkama Paneli</div>
+                </div>
+
+                <div class="flex space-x-6">
+                    <a href="/Marka/index.html" class="text-gray-600 hover:text-blue-600 font-medium">
+                        Marka Yönetimi
+                    </a>
+                    <a href="/Car/arabalar.html" class="text-gray-600 hover:text-blue-600 font-medium">
+                        Araba Yönetimi
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </nav>
+    <div class="container mx-auto p-8 max-w-2xl">
+
+        <div class="flex justify-between items-center mb-4">
+            <h1 class="text-2xl font-semibold">Araba Kaydını Düzenle</h1>
+            <a href="arabalar.html" class="text-blue-600 hover:underline">&larr; Araba Listesine Geri Dön</a>
+        </div>
+
+        <form id="duzenle-araba-formu" class="bg-white p-6 rounded-2xl shadow-md grid grid-cols-1 md:grid-cols-2 gap-6">
+
+            <div id="loading-overlay"
+                class="absolute inset-0 bg-white bg-opacity-75 flex items-center justify-center z-10 rounded-2xl">
+                <p class="text-lg font-medium text-gray-700">Araba bilgileri yükleniyor...</p>
+            </div>
+
+            <div class="md:col-span-2">
+                <h3 class="text-lg font-medium border-b border-gray-200 pb-2 mb-4">Kullanıcı Bilgileri</h3>
+            </div>
+
+            <div>
+                <label for="user_id" class="block mb-2 text-sm font-medium text-gray-900">Kullanıcı Seçimi</label>
+                <select name="user_id" id="user_id"
+                    class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5">
+                    <option value="">Yükleniyor...</option>
+                </select>
+            </div>
+
+            <div class="md:col-span-2">
+                <h3 class="text-lg font-medium border-b border-gray-200 pb-2 mb-4 mt-6">Araba Bilgileri</h3>
+            </div>
+
+            <div>
+                <label for="marka_id" class="block mb-2 text-sm font-medium text-gray-900">Marka Seçiniz</label>
+                <select name="marka_id" id="marka_id"
+                    class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+                    required>
+                    <option value="">Yükleniyor...</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="plaka" class="block mb-2 text-sm font-medium text-gray-900">Plaka</label>
+                <input type="text" id="plaka" name="plaka"
+                    class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+                    required>
+            </div>
+
+            <div>
+                <label for="model" class="block mb-2 text-sm font-medium text-gray-900">Model</label>
+                <input type="text" id="model" name="model"
+                    class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5">
+            </div>
+
+            <div>
+                <label for="renk" class="block mb-2 text-sm font-medium text-gray-900">Renk</label>
+                <select name="renk" id="renk"
+                    class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+                    required>
+                    <option value="Beyaz">Beyaz</option>
+                    <option value="Siyah">Siyah</option>
+                    <option value="Gri">Gri</option>
+                    <option value="Kırmızı">Kırmızı</option>
+                    <option value="Mavi">Mavi</option>
+                    <option value="Diğer">Diğer</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="tip" class="block mb-2 text-sm font-medium text-gray-900">Araç Tipi</label>
+                <select name="tip" id="tip"
+                    class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+                    required>
+                    <option value="Sedan">Sedan</option>
+                    <option value="Suv">Suv</option>
+                    <option value="Hatchback">Hatchback</option>
+                    <option value="Kamyonet">Kamyonet</option>
+                    <option value="Karavan">Karavan</option>
+                    <option value="Diğer">Diğer</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="fiyat" class="block mb-2 text-sm font-medium text-gray-900">Fiyat</label>
+                <input type="number" step="0.01" id="fiyat" name="fiyat"
+                    class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+                    required>
+            </div>
+
+            <div>
+                <label for="sira" class="block mb-2 text-sm font-medium text-gray-900">Sıra</Gelenb>
+                    <input type="number" id="sira" name="sira"
+                        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+                        required>
+            </div>
+
+            <div class="md:col-span-2">
+                <label class="block mb-2 text-sm font-medium text-gray-900">Yıkama Kapsamı</label>
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center">
+                        <input type_radio" id="ic" name="kapsam" value="ic" class="w-4 h-4 text-blue-600" required>
+                        <label for="ic" class="ml-2 text-sm font-medium text-gray-900">İç</label>
+                    </div>
+                    <div class="flex items-center">
+                        <input type="radio" id="dis" name="kapsam" value="dis" class="w-4 h-4 text-blue-600">
+                        <label for="dis" class="ml-2 text-sm font-medium text-gray-900">Dış</label>
+                    </div>
+                    <div class="flex items-center">
+                        <input type="radio" id="ic_dis" name="kapsam" value="ic_dis" class="w-4 h-4 text-blue-600">
+                        <label for="ic_dis" class="ml-2 text-sm font-medium text-gray-900">İç ve Dış</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="md:col-span-2 mt-6">
+                <button type="submit"
+                    class="w-full px-4 py-3 text-white bg-emerald-600 rounded-lg shadow-md hover:bg-emerald-700">
+                    Kaydı Güncelle
+                </button>
+                <div id="mesaj-alani" class="mt-4 text-center"></div>
+            </div>
+
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+
+            // API Adresleri
+            const port = '7147'; // Port numaranız
+            const formDataApiUrl = `https://localhost:${port}/api/arabalar/form-verisi`; // GET (form verisi)
+            const carApiUrl = `https://localhost:${port}/api/arabalar`; // GET/PUT (araba)
+
+            // Form Elemanları
+            const form = document.getElementById('duzenle-araba-formu');
+            const kullaniciSelect = document.getElementById('user_id');
+            const markaSelect = document.getElementById('marka_id');
+            const mesajAlani = document.getElementById('mesaj-alani');
+            const loadingOverlay = document.getElementById('loading-overlay');
+
+            // Formdaki tüm input'ları seç
+            const inputs = {
+                plaka: document.getElementById('plaka'),
+                model: document.getElementById('model'),
+                renk: document.getElementById('renk'),
+                tip: document.getElementById('tip'),
+                fiyat: document.getElementById('fiyat'),
+                sira: document.getElementById('sira')
+            };
+
+            // 1. URL'den 'id' parametresini al
+            const params = new URLSearchParams(window.location.search);
+            const arabaId = params.get('id');
+
+            if (!arabaId) {
+                mesajAlani.innerHTML = '<span class="text-red-600">Hata: Araba ID\'si bulunamadı.</span>';
+                loadingOverlay.style.display = 'none';
+                return;
+            }
+
+            // 2. (GET) Gerekli tüm verileri (Form Verisi + Araba Detayı) çek
+            try {
+                // İki API isteğini AYNI ANDA yap (Promise.all)
+                const [formVerisiResponse, arabaDetayResponse] = await Promise.all([
+                    fetch(formDataApiUrl),
+                    fetch(`${carApiUrl}/${arabaId}`)
+                ]);
+
+                if (!formVerisiResponse.ok) throw new Error('Form verileri (Marka/Kullanıcı) yüklenemedi.');
+                if (!arabaDetayResponse.ok) throw new Error('Araba detayları yüklenemedi.');
+
+                const formVerisi = await formVerisiResponse.json();
+                const arabaDetayi = await arabaDetayResponse.json();
+
+                // 3. Dropdown'ları doldur (Marka ve Kullanıcı)
+                markaSelect.innerHTML = '<option value="">Marka Seçiniz</option>';
+                formVerisi.markalar.forEach(marka => {
+                    markaSelect.add(new Option(marka.isim, marka.id));
+                });
+
+                kullaniciSelect.innerHTML = '<option value="">Kullanıcı Seçiniz</option>';
+                formVerisi.kullanicilar.forEach(user => {
+                    kullaniciSelect.add(new Option(user.name, user.id));
+                });
+
+                // 4. Formu, API'dan gelen mevcut araba bilgileriyle doldur
+                // Bu, cars/edit.blade.php'deki @selected ve value="{{...}}" mantığıdır
+                inputs.plaka.value = arabaDetayi.plaka;
+                inputs.model.value = arabaDetayi.model;
+                inputs.fiyat.value = arabaDetayi.fiyat;
+                inputs.sira.value = arabaDetayi.sira;
+
+                // Select (dropdown) alanlarını seç
+                markaSelect.value = arabaDetayi.markaId;
+                kullaniciSelect.value = arabaDetayi.userId;
+                inputs.renk.value = arabaDetayi.renk;
+                inputs.tip.value = arabaDetayi.tip;
+
+                // Radio (Kapsam) alanını seç
+                document.querySelector(`input[name="kapsam"][value="${arabaDetayi.kapsam}"]`).checked = true;
+
+                // Her şey yüklendiyse, "Yükleniyor..." ekranını gizle
+                loadingOverlay.style.display = 'none';
+
+            } catch (error) {
+                console.error(error);
+                mesajAlani.innerHTML = `<span class="text-red-600"><b>Hata:</b> ${error.message}</span>`;
+                loadingOverlay.style.display = 'none';
+            }
+
+            // 5. (PUT) Form gönderildiğinde (Güncelleme)
+            form.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                mesajAlani.innerHTML = '<span class="text-blue-600">Kayıt güncelleniyor...</span>';
+
+                const formData = new FormData(form);
+
+                // Formdaki veriyi API'ın beklediği UpdateCarDto'ya çevir
+                const arabaDto = {
+                    userId: formData.get('user_id') || null,
+                    markaId: formData.get('marka_id'),
+                    plaka: formData.get('plaka'),
+                    model: formData.get('model'),
+                    renk: formData.get('renk'),
+                    tip: formData.get('tip'),
+                    sira: parseInt(formData.get('sira')), // String'i tamsayıya çevir
+                    fiyat: parseFloat(formData.get('fiyat')),
+                    kapsam: formData.get('kapsam')
+                };
+
+                try {
+                    // API'ya PUT isteği gönder (Güncelleme)
+                    const response = await fetch(`${carApiUrl}/${arabaId}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(arabaDto)
+                    });
+
+                    if (response.ok) { // 204 No Content (Başarılı)
+                        mesajAlani.innerHTML = '<span class="text-green-600">Araba başarıyla güncellendi! Yönlendiriliyorsunuz...</span>';
+                        setTimeout(() => {
+                            window.location.href = 'arabalar.html'; // Araba listesine yönlendir
+                        }, 2000);
+
+                    } else {
+                        const hata = await response.json();
+                        throw new Error(hata.title || 'Bilinmeyen bir hata oluştu.');
+                    }
+
+                } catch (error) {
+                    console.error('Güncelleme hatası:', error);
+                    mesajAlani.innerHTML = `<span class="text-red-600"><b>Hata:</b> ${error.message}</span>`;
+                }
+            });
+
+        });
+    </script>
+
+</body>
+
+</html>
